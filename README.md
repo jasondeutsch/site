@@ -5,12 +5,12 @@ The Obsidian vault is the source of truth. Article Markdown is not copied into t
 ```json
 {
   "slug": "engineering-the-factory",
-  "source": "../../writing/eng/posts/engineering the factory/Draft.md",
+  "source": "../../writing/posts/engineering the factory/Draft.md",
   "date": "2026-10-01"
 }
 ```
 
-`source` is resolved relative to the repository root (`site/`), not the config file or current terminal directory. Absolute paths also work locally, but relative paths keep the configuration portable when the vault and website move together. All four current articles are registered in the JSON file. The slug preserves each article URL. Dates are explicit and independent of file timestamps.
+`source` is resolved relative to the repository root (`site/`), not the config file or current terminal directory. Absolute paths also work locally, but relative paths keep the configuration portable when the vault and website move together. The slug preserves each article URL. Dates are explicit and independent of file timestamps.
 
 ## Build from the vault
 
@@ -23,7 +23,7 @@ npm run build
 
 The build reads each configured draft directly, generates `articles/*.html`, refreshes the homepage titles and dates, and copies referenced images and supporting files into `assets/<slug>/`. Companion `examples/` directories are copied so README links and downloadable source remain usable. Original vault files are never edited.
 
-Source-relative links are resolved from the draft's directory. Legacy `writing/…` links resolve from the vault root. Private absolute citations are displayed as “local source; not public” rather than published as broken links. Missing source files or referenced assets stop the build.
+Source-relative links are resolved from the draft's directory. Obsidian links beginning with `Engineering/…` or the legacy `writing/…` prefix resolve from the corresponding vault folder. Private absolute citations are displayed as “local source; not public” rather than published as broken links. Missing source files or referenced assets stop the build.
 
 The article template is `templates/article.html`. Markdown headings, lists, tables, fenced code, and details are rendered with Marked. LaTeX equations render to native MathML with KaTeX at build time. Context Article 00 keeps its contents before the introduction and definitions after it.
 

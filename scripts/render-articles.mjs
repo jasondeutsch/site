@@ -91,10 +91,11 @@ async function main() {
       const u=new URL(link,'https://source.invalid/');
       const decoded=decodeURIComponent(link.split(/[?#]/)[0]);
       let input=path.resolve(sourceDir,decoded);
-      if(decoded.startsWith('writing/')) {
-        let ancestor=sourceDir;
-        while(path.dirname(ancestor)!==ancestor && path.basename(ancestor)!=='writing') ancestor=path.dirname(ancestor);
-        input=path.resolve(path.dirname(ancestor),decoded);
+      const vaultFolder = decoded.startsWith('Engineering/') ? 'Engineering' : decoded.startsWith('writing/') ? 'writing' : null;
+      if (vaultFolder) {
+        let ancestor = sourceDir;
+        while (path.dirname(ancestor) !== ancestor && path.basename(ancestor) !== vaultFolder) ancestor = path.dirname(ancestor);
+        if (path.basename(ancestor) === vaultFolder) input = path.resolve(path.dirname(ancestor), decoded);
       }
       if(!await exists(input) && !decoded.includes('/')) input=path.join(sourceDir,'images',decoded);
       if(!await exists(input)) throw Error(`Missing source asset in ${slug}: ${link}`);

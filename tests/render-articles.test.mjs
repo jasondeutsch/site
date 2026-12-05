@@ -70,3 +70,20 @@ test('directory source identifies the article and tells the author how to fix it
  assert.match(result.stderr,/source for example must point to a Markdown file/);
  assert.match(result.stderr,/Include \/Draft.md/);
 });
+
+test('vault-root Engineering links preserve the article asset path after a vault move',async t=>{
+ const root=await fixture(t);
+ const sourceDir='vault/Engineering/writing/posts/example';
+ await fs.mkdir(path.join(root,sourceDir,'images'),{recursive:true});
+ await fs.writeFile(path.join(root,sourceDir,'images/figure with spaces.svg'),'<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+ await fs.writeFile(path.join(root,sourceDir,'Draft.md'),'# Example\n\n![Diagram](Engineering/writing/posts/example/images/figure%20with%20spaces.svg)\n');
+ const config=path.join(root,'content/articles.json');
+ const items=JSON.parse(await fs.readFile(config,'utf8'));
+ items[0].source=sourceDir+'/Draft.md';
+ await fs.writeFile(config,JSON.stringify(items));
+
+ const result=run(root,'--build');
+ assert.equal(result.status,0,result.stderr);
+ assert.match(await fs.readFile(path.join(root,'articles/example.html'),'utf8'),/\.\.\/assets\/example\/images\/figure%20with%20spaces\.svg/);
+ assert.ok(await fs.stat(path.join(root,'dist/assets/example/images/figure with spaces.svg')));
+});
